@@ -292,6 +292,8 @@ footer{padding-bottom:96px!important}
 .module > .file{margin-top:4px}
 .vlabel{text-align:center}
 .mark svg{flex:0 0 auto}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:480px){.steps{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -305,10 +307,8 @@ footer{padding-bottom:96px!important}
     <p style="font-size:15px;color:#4A403A">Тут зібрані всі відеоуроки курсу з&nbsp;поясненнями до&nbsp;кожного. Вчимо собаку спокійно лежати на&nbsp;місці, сидіти, дивитися на&nbsp;вас, йти за&nbsp;рукою, правильно заходити в&nbsp;заклади й&nbsp;транспорт і&nbsp;слухатися, коли довкола люди.</p>
     <div class="steps">
       <div><b>1</b>Дивіться відеоурок і&nbsp;читайте пояснення під&nbsp;ним</div>
-      <div><b>2</b>Тренуйтеся щодня або&nbsp;через день, у&nbsp;перший тиждень <b style="display:inline;font-size:inherit;color:var(--rose)">до&nbsp;5&nbsp;хв</b></div>
-      <div><b>3</b>Знімайте свої тренування на&nbsp;відео й&nbsp;порівнюйте з&nbsp;уроком</div>
+      <div><b>2</b>Тренуйтеся <b style="display:inline;font-size:inherit;color:var(--rose)">10–15&nbsp;хв</b>, можна кілька разів на&nbsp;день</div>
     </div>
-    <div class="x-progress"><span id="prog-t">Пройдено 0 з 0</span><span class="bar"><i id="prog-b"></i></span></div>
   </div>
 </header>
 
@@ -323,8 +323,8 @@ footer{padding-bottom:96px!important}
   <div class="lnote">
     <span class="vh">Тренування</span>
     <ul style="margin:0;padding-left:20px">
-      <li>Тренуйтеся щодня або&nbsp;через день з&nbsp;вигуляною і&nbsp;напівситою собакою.</li>
-      <li>У&nbsp;перший тиждень тренування триває до&nbsp;5&nbsp;хвилин.</li>
+      <li>Тренуйтеся з&nbsp;вигуляною і&nbsp;напівситою собакою.</li>
+      <li>Одне тренування триває 10–15&nbsp;хвилин, можна робити кілька тренувань на&nbsp;день.</li>
       <li>Модулі можна і&nbsp;треба проходити паралельно. Де&nbsp;потрібні кілька навичок одразу, ви&nbsp;побачите у&nbsp;відео.</li>
       <li>Перед стартом зніміть коротке відео, як&nbsp;собака поводиться зараз, щоб&nbsp;потім порівняти з&nbsp;результатом.</li>
     </ul>
@@ -516,16 +516,10 @@ footer{padding-bottom:96px!important}
     }).join('')+'</div>';
   }
 
-  /* ── прогрес (зберігається в браузері) ── */
-  var KEY='kp-done', done={};
-  try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  var total=0;
-
   var nav=document.getElementById('nav'), out='';
   MODULES.forEach(function(m,mi){
     nav.insertAdjacentHTML('beforeend','<a href="#'+m.id+'">'+m.n+' · '+esc(m.t)+'</a>');
     var ls=m.lessons.map(function(l,li){
-      total++;
       var code=m.n+'.'+(li+1), id='l'+m.n+'-'+(li+1), sum=l.v.reduce(function(a,v){return a+v.dur},0);
       var vids='<div class="videos">'+l.v.map(function(v,vi){
         var label=v.label||(l.v.length>1?'Відео '+(vi+1):'');
@@ -533,12 +527,11 @@ footer{padding-bottom:96px!important}
           videoBlock({v:v,num:'Урок '+code,ct:(vi>0&&v.label?[l.ct[0],v.label.toLowerCase()]:l.ct),bg:m.bg,acc:m.acc,title:l.t+(label?' · '+label:'')})+noteHtml(v.note)+'</div>';
       }).join('')+'</div>';
       var meta='▶ '+(l.v.length>1?l.v.length+' відео · ':'Відео · ')+mins(sum);
-      return '<article class="lesson'+(done[code]?' done':'')+'" id="'+id+'" data-code="'+code+'">'+
+      return '<article class="lesson" id="'+id+'" data-code="'+code+'">'+
         '<button class="lesson-head" aria-expanded="false" aria-controls="'+id+'-b">'+
-          '<span class="done-dot" aria-hidden="true">'+I.check+'</span>'+
+          
           '<span class="lesson-t"><span class="lesson-n">Урок '+code+'</span><h3 style="margin-top:6px">'+nb(l.t)+'</h3><span class="meta"><span>'+meta+'</span></span></span>'+I.chev+
         '</button><div class="lesson-body stack" id="'+id+'-b">'+vids+
-        '<button class="mark" data-mark="'+code+'">'+I.check+'<span>'+(done[code]?'Урок пройдено':'Позначити як пройдений')+'</span></button>'+
         '</div></article>';
     }).join('');
     var tint=mi%2===0?' tint':'';
@@ -552,23 +545,9 @@ footer{padding-bottom:96px!important}
   });
   document.getElementById('modules').innerHTML=out;
 
-  function progress(){
-    var n=Object.keys(done).filter(function(k){return done[k]}).length;
-    document.getElementById('prog-t').textContent='Пройдено '+n+' з '+total;
-    document.getElementById('prog-b').style.width=(total?Math.round(n/total*100):0)+'%';
-  }
-  progress();
-
   document.getElementById('modules').addEventListener('click',function(e){
     var h=e.target.closest('.lesson-head');
     if(h){var a=h.parentNode;a.classList.toggle('open');h.setAttribute('aria-expanded',a.classList.contains('open'));return;}
-    var b=e.target.closest('[data-mark]');
-    if(b){var c=b.dataset.mark, art=b.closest('.lesson');
-      done[c]=!done[c]; if(!done[c])delete done[c];
-      try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}
-      art.classList.toggle('done',!!done[c]);
-      b.querySelector('span').textContent=done[c]?'Урок пройдено':'Позначити як пройдений';
-      progress();}
   });
 })();
 </script>
